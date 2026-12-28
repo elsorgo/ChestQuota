@@ -1,119 +1,123 @@
 # ChestQuota
 
-Mod per **Risk of Rain 2** che in multiplayer divide le casse di ogni livello in parti uguali tra i giocatori.
-Va installata **solo sull'host**: gli altri giocano senza mod.
+A **Risk of Rain 2** mod that splits each stage's chests evenly between players in multiplayer.
+**Only the host** needs to install it: everyone else can play unmodded.
 
-> *English: a host-only Risk of Rain 2 mod that splits each stage's chests evenly between players.
-> In-game text is in Italian if the host's game is in Italian, otherwise in English.*
+## How it works
 
-## Come funziona
+At the start of each stage the mod counts the chests and guarantees every player the same number.
+With 10 chests and 3 players:
 
-A inizio livello la mod conta le casse e ne garantisce a ognuno la stessa quantità. Con 10 casse in 3 giocatori:
+- each player has **3 guaranteed chests** that nobody else can take;
+- the one left over is an **extra**: first come, first served, at most one per player;
+- players who miss out on an extra get **one more chest on the next stage**.
 
-- ognuno ha **3 casse garantite**, che nessun altro può aprire;
-- quella che avanza è un **extra**: va a chi arriva prima, al massimo una a testa;
-- chi resta senza extra ha **una cassa in più nel livello successivo**.
+Once you have used up your share you can't open any more chests, and trying to doesn't cost you any gold.
+In single player the mod does nothing.
 
-Chi ha finito la sua parte non può aprire altre casse, e il tentativo non gli costa oro.
-Con un solo giocatore la mod non fa nulla.
+The host sees the remaining chests in the objectives panel, with extras in brackets (`3 left (+1)`).
+Other players get a private chat message at the start of the stage and each time they open a chest.
 
-L'host vede le casse rimaste nel pannello degli obiettivi, con gli extra tra parentesi (`3 rimanenti (+1)`).
-Gli altri ricevono un messaggio privato in chat a inizio livello e a ogni loro apertura.
+### What counts towards the quota
 
-### Cosa conta nella quota
-
-| Oggetto | Regola |
+| Object | Rule |
 |---|---|
-| Casse piccole, grandi, leggendarie, di categoria, adattive | Contano |
-| Multishop di oggetti | Ogni gruppo conta come una cassa |
-| Culle del Vuoto | Una a testa, contate a parte |
-| Barili e multishop di equipaggiamento | Liberi |
-| Cassa occultata | Libera, e non compare nel totale |
-| Sacrari, stampanti, droni, capsule lunari | Liberi |
-| Casse create da oggetti (es. Rusted Key) | Libere |
+| Small, large, legendary, category and adaptive chests | Count |
+| Item multishops | Each group counts as one chest |
+| Void Cradles | One per player, counted separately |
+| Equipment barrels and equipment multishops | Free |
+| Cloaked chests | Free, and not included in the total |
+| Shrines, printers, drones, lunar pods | Free |
+| Chests created by items (e.g. Rusted Key) | Free |
 
 <details>
-<summary>Casi particolari</summary>
+<summary>Special cases</summary>
 
-- **Culle del Vuoto:** se sono meno dei giocatori sono libere. Se avanzano, nessuno ne apre un'altra finché
-  tutti i presenti non hanno avuto la loro. Il loro numero non viene mai mostrato.
-- **Multishop che resta aperto** (Executive Card): gli acquisti successivi sono liberi.
-- **Droni:** se un drone apre una cassa, consuma la quota del proprietario.
-- **Morte o disconnessione:** le aperture non usate diventano libere per tutti. Se il giocatore torna, il limite
-  riprende. Chi è disconnesso a fine livello perde la cassa in più che gli spettava nel successivo.
-- **Chi entra per la prima volta a livello iniziato** può prendere solo gli extra, fino al livello successivo.
-- **Lingua dei messaggi:** è quella dell'host per tutti, perché il gioco non comunica all'host quella degli altri.
+- **Void Cradles:** if there are fewer cradles than players, they are free for all. If there are more, nobody can
+  open a second one until everyone present has had theirs. The number of cradles is never shown.
+- **Multishops that stay open** (Executive Card): further purchases are free.
+- **Drones:** a chest opened by a drone counts towards its owner's quota.
+- **Death or disconnection:** that player's unused chests become available to everyone. If they come back, the limit
+  applies again. Anyone disconnected at the end of a stage loses the extra chest they were owed on the next one.
+- **Joining for the first time mid-stage:** you can only take extras until the next stage.
+- **Message language:** Italian if the host's game is in Italian, otherwise English. It is the same for everyone,
+  because the game doesn't tell the host which language other players use.
 
 </details>
 
-## Installazione
+## Installation
 
-Serve solo all'host. Per ora non c'è una versione già compilata: la DLL va [compilata dai sorgenti](#compilare).
+Only the host needs to do this. There is no prebuilt download yet, so you have to
+[build the DLL from source](#building).
 
-1. Con un mod manager (r2modman o Gale) crea un profilo e installa **BepInExPack** e **HookGenPatcher**.
-   Quest'ultimo genera `MMHOOK_RoR2.dll`, senza cui la mod non si carica.
-2. Copia `ChestQuota.dll` in `BepInEx/plugins/ChestQuota/` del profilo.
-3. Avvia il gioco in modalità moddata dal mod manager.
+1. In a mod manager (r2modman or Gale), create a profile and install **BepInExPack** and **HookGenPatcher**.
+   The latter generates `MMHOOK_RoR2.dll`, which the mod needs in order to load.
+2. Copy `ChestQuota.dll` to `BepInEx/plugins/ChestQuota/` in that profile.
+3. Start the game modded from the mod manager.
 
-## Configurazione
+## Configuration
 
-Il file `BepInEx/config/com.ror2mod.chestquota.cfg` viene creato al primo avvio.
+`BepInEx/config/com.ror2mod.chestquota.cfg` is created the first time you run the game with the mod.
+The comments inside the file are in Italian; this table covers every option.
 
-| Chiave | Default | Descrizione |
+| Key | Default | Description |
 |---|---|---|
-| `Enabled` | `true` | Attiva la mod |
-| `TargetPlayer` | vuoto | Nome dell'unico giocatore da limitare; vuoto = tutti |
-| `IncludeMultishops` | `true` | I multishop di oggetti contano nella quota |
-| `ShowChatMessages` | `true` | Scrive in privato a ogni giocatore quante casse può ancora aprire |
-| `BalanceNextStage` | `true` | Una cassa in più nel livello successivo a chi è rimasto senza extra |
-| `ShowHud` | `true` | Casse rimaste nel pannello degli obiettivi (solo host) |
+| `Enabled` | `true` | Turns the mod on |
+| `TargetPlayer` | empty | Name of the only player to limit; empty = everyone |
+| `IncludeMultishops` | `true` | Item multishops count towards the quota |
+| `ShowChatMessages` | `true` | Privately tells each player how many chests they can still open |
+| `BalanceNextStage` | `true` | One more chest on the next stage for players who missed out on an extra |
+| `ShowHud` | `true` | Shows remaining chests in the objectives panel (host only) |
 
-Se qualcosa non torna, guarda `BepInEx/LogOutput.log`: a inizio livello elenca casse contate, giocatori e quote.
+If something looks wrong, check `BepInEx/LogOutput.log`: at the start of each stage it lists the chests counted,
+the players and their quotas (in Italian).
 
-## Sviluppo
+## Development
 
-### Compilare
+Code comments and the specification are in Italian. Issues and pull requests in English are welcome.
 
-Servono il .NET SDK 10 (`winget install Microsoft.DotNet.SDK.10`) e il gioco installato, perché si compila
-contro le sue DLL.
+### Building
+
+You need the .NET SDK 10 (`winget install Microsoft.DotNet.SDK.10`) and the game installed, because the mod is
+compiled against the game's own DLLs.
 
 ```
 dotnet build -c Release
 dotnet test
 ```
 
-La DLL esce in `src/ChestQuota/bin/Release/netstandard2.1/`. In VS Code basta `Ctrl+Shift+B`.
+The DLL is written to `src/ChestQuota/bin/Release/netstandard2.1/`. In VS Code, just press `Ctrl+Shift+B`.
 
-Se il gioco non è nel percorso Steam predefinito, o per copiare la DLL nel profilo a ogni build, crea
-`Local.props` nella radice (ignorato da git):
+If the game isn't in the default Steam location, or you want the DLL copied to your profile on every build, create
+`Local.props` in the root folder (ignored by git):
 
 ```xml
 <Project>
   <PropertyGroup>
-    <PluginsDir>C:\percorso\del\profilo\BepInEx\plugins</PluginsDir>
-    <!-- Solo se il gioco non è nel percorso Steam predefinito: -->
+    <PluginsDir>C:\path\to\profile\BepInEx\plugins</PluginsDir>
+    <!-- Only if the game is not in the default Steam location: -->
     <!-- <GameDir>D:\SteamLibrary\steamapps\common\Risk of Rain 2</GameDir> -->
   </PropertyGroup>
 </Project>
 ```
 
-### Struttura
+### Structure
 
-| File | Ruolo |
+| File | Role |
 |---|---|
-| `src/ChestQuota/ChestQuotaPlugin.cs` | Avvio, eventi e hook del gioco |
-| `src/ChestQuota/QuotaService.cs` | Decide chi bloccare, conta le aperture, scrive in chat |
-| `src/ChestQuota/ChestRegistry.cs` | Riconosce le casse e i gruppi multishop |
-| `src/ChestQuota/QuotaLedger.cs` | Calcoli della quota, senza dipendenze dal gioco |
-| `src/ChestQuota/QuotaHud.cs` | Righe nel pannello degli obiettivi dell'host |
-| `src/ChestQuota/VoidCradles.cs` | Riconosce le Culle del Vuoto e ne applica la regola |
-| `src/ChestQuota/EvenShare.cs` | Calcolo "una a testa", senza dipendenze dal gioco |
-| `src/ChestQuota/Texts.cs` | Testi in italiano e inglese |
-| `src/ChestQuota/PluginConfig.cs` | Opzioni |
-| `tests/ChestQuota.Tests` | Test di `QuotaLedger` ed `EvenShare` |
+| `src/ChestQuota/ChestQuotaPlugin.cs` | Startup, game events and hooks |
+| `src/ChestQuota/QuotaService.cs` | Decides who to block, counts openings, writes to chat |
+| `src/ChestQuota/ChestRegistry.cs` | Identifies chests and multishop groups |
+| `src/ChestQuota/QuotaLedger.cs` | Quota calculations, no game dependencies |
+| `src/ChestQuota/QuotaHud.cs` | Lines in the host's objectives panel |
+| `src/ChestQuota/VoidCradles.cs` | Identifies Void Cradles and applies their rule |
+| `src/ChestQuota/EvenShare.cs` | "One each" calculation, no game dependencies |
+| `src/ChestQuota/Texts.cs` | Italian and English text |
+| `src/ChestQuota/PluginConfig.cs` | Options |
+| `tests/ChestQuota.Tests` | Tests for `QuotaLedger` and `EvenShare` |
 
-Specifica completa e lista delle prove in gioco: [docs/chest-quota-mod.md](docs/chest-quota-mod.md).
+Full specification and in-game test checklist (in Italian): [docs/chest-quota-mod.md](docs/chest-quota-mod.md).
 
-## Licenza
+## License
 
-[MIT](LICENSE). Mod non ufficiale, non affiliata agli autori o all'editore di Risk of Rain 2.
+[MIT](LICENSE). Unofficial mod, not affiliated with the developers or publisher of Risk of Rain 2.
