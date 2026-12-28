@@ -63,7 +63,6 @@ Only the host needs to do this. There is no prebuilt download yet, so you have t
 ## Configuration
 
 `BepInEx/config/com.ror2mod.chestquota.cfg` is created the first time you run the game with the mod.
-The comments inside the file are in Italian; this table covers every option.
 
 | Key | Default | Description |
 |---|---|---|
@@ -75,7 +74,7 @@ The comments inside the file are in Italian; this table covers every option.
 | `ShowHud` | `true` | Shows remaining chests in the objectives panel (host only) |
 
 If something looks wrong, check `BepInEx/LogOutput.log`: at the start of each stage it lists the chests counted,
-the players and their quotas (in Italian).
+the players and their quotas.
 
 ## Development
 

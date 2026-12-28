@@ -67,12 +67,12 @@ namespace ChestQuota
             _ledger = new QuotaLedger<PlayerCharacterMasterController>(_chests.Units.Count, roster, _credit);
             _cradles = new VoidCradles(roster);
 
-            _log.LogInfo($"Casse contate: {_ledger.ChestCount}, giocatori: {_ledger.PlayerCount}, " +
-                         $"limite attivo: {_config.Enabled && _ledger.IsActive}");
+            _log.LogInfo($"Chests counted: {_ledger.ChestCount}, players: {_ledger.PlayerCount}, " +
+                         $"limit active: {_config.Enabled && _ledger.IsActive}");
             foreach (PlayerCharacterMasterController player in roster)
             {
-                _log.LogInfo($"  {player.GetDisplayName()}: {_ledger.GetShare(player)} garantite" +
-                             (_credit.Contains(player) ? " (compreso 1 credito)" : ""));
+                _log.LogInfo($"  {player.GetDisplayName()}: {_ledger.GetShare(player)} guaranteed" +
+                             (_credit.Contains(player) ? " (including 1 credit)" : ""));
             }
 
             foreach (IGrouping<string, ChestUnit> group in _chests.Units.GroupBy(unit => unit.Name))
@@ -102,7 +102,7 @@ namespace ChestQuota
 
             if (!LimitedPlayers.Any())
             {
-                _log.LogWarning($"TargetPlayer '{_config.TargetPlayer}' non è in partita: nessuno viene limitato.");
+                _log.LogWarning($"TargetPlayer '{_config.TargetPlayer}' is not in the game: nobody is being limited.");
             }
 
             foreach (PlayerCharacterMasterController player in LimitedPlayers)
@@ -165,8 +165,8 @@ namespace ChestQuota
             _ledger.RecordOpen(player);
             if (player != null)
             {
-                _log.LogDebug($"{player.GetDisplayName()} ha aperto {unit.Name}: " +
-                              $"{_ledger.GetOpened(player)} aperte, {_ledger.GetShare(player)} garantite");
+                _log.LogDebug($"{player.GetDisplayName()} opened {unit.Name}: " +
+                              $"{_ledger.GetOpened(player)} opened, {_ledger.GetShare(player)} guaranteed");
                 if (_config.Enabled && IsLimited(player) && _config.ShowChatMessages && _ledger.IsActive)
                 {
                     TellRemaining(player);
@@ -185,8 +185,8 @@ namespace ChestQuota
 
             unit.Consumed = true;
             _ledger.RecordLoss();
-            _log.LogInfo($"{unit.Name} distrutta senza essere aperta: casse nel livello {_ledger.ChestCount}, " +
-                         $"rimaste {_ledger.ChestsLeft}");
+            _log.LogInfo($"{unit.Name} destroyed without being opened: chests on this stage {_ledger.ChestCount}, " +
+                         $"left {_ledger.ChestsLeft}");
         }
 
         // Nel log vanno chi apre e chi è assente, che bastano a capire una decisione, ma mai quante culle ci sono.
@@ -202,8 +202,8 @@ namespace ChestQuota
             {
                 string absent = string.Join(", ", PlayerCharacterMasterController.instances
                     .Where(IsAbsent).Select(other => other.GetDisplayName()));
-                _log.LogDebug($"{player.GetDisplayName()} ha aperto una Culla del Vuoto: {_cradles.GetOpened(player)} " +
-                              $"in questo livello. Assenti: {(absent.Length == 0 ? "nessuno" : absent)}");
+                _log.LogDebug($"{player.GetDisplayName()} opened a Void Cradle: {_cradles.GetOpened(player)} " +
+                              $"on this stage. Absent: {(absent.Length == 0 ? "nobody" : absent)}");
             }
         }
 
@@ -243,7 +243,7 @@ namespace ChestQuota
             }
 
             _lastBlockMessage[player] = now;
-            _log.LogDebug($"{player.GetDisplayName()} bloccato su {chestName}");
+            _log.LogDebug($"{player.GetDisplayName()} blocked on {chestName}");
             if (_config.ShowChatMessages)
             {
                 SendPrivateChat(player, text);

@@ -14,16 +14,16 @@ namespace ChestQuota
         public PluginConfig(ConfigFile file)
         {
             const string section = "General";
-            _enabled = file.Bind(section, "Enabled", true, "Attiva la mod.");
-            _targetPlayer = file.Bind(section, "TargetPlayer", "", "Nome del giocatore da limitare. Vuoto = tutti.");
+            _enabled = file.Bind(section, "Enabled", true, "Turns the mod on.");
+            _targetPlayer = file.Bind(section, "TargetPlayer", "", "Name of the only player to limit. Empty = everyone.");
             _includeMultishops = file.Bind(section, "IncludeMultishops", true,
-                "I multishop di oggetti contano nella quota (dal livello successivo). Quelli di equipaggiamento mai.");
+                "Item multishops count towards the quota (from the next stage). Equipment multishops never do.");
             _showChatMessages = file.Bind(section, "ShowChatMessages", true, 
-                "Scrive in chat a ogni giocatore, in privato, quante casse può ancora aprire. Funziona anche senza mod.");
+                "Privately tells each player in chat how many chests they can still open. Works for unmodded players too.");
             _balanceNextStage = file.Bind(section, "BalanceNextStage", true,
-                "Chi resta senza una cassa extra ne ha una in più nel livello successivo.");
+                "Players who miss out on an extra chest get one more on the next stage.");
             _showHud = file.Bind(section, "ShowHud", true,
-                "Mostra le casse rimaste nel pannello degli obiettivi (solo sullo schermo dell'host).");
+                "Shows the remaining chests in the objectives panel (host's screen only).");
         }
 
         public bool Enabled => _enabled.Value;

@@ -50,7 +50,7 @@ namespace ChestQuota
             catch (Exception exception)
             {
                 _quota.Deactivate();
-                Logger.LogError($"Conteggio delle casse fallito, nessun limite in questo livello: {exception}");
+                Logger.LogError($"Chest count failed, no limit on this stage: {exception}");
                 return;
             }
 
