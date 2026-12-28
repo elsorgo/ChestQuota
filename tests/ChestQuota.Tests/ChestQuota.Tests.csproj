@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Si include solo la logica pura: i test non richiedono il gioco. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\ChestQuota\QuotaLedger.cs" Link="QuotaLedger.cs" />
+    <Compile Include="..\..\src\ChestQuota\EvenShare.cs" Link="EvenShare.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+</Project>
