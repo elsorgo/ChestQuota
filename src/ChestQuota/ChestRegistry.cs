@@ -12,7 +12,8 @@ namespace ChestQuota
 
         public string Name { get; }
 
-        public bool Opened { get; set; }
+        /// <summary>Aperta o distrutta: non conta più.</summary>
+        public bool Consumed { get; set; }
     }
 
     /// <summary>
@@ -25,6 +26,9 @@ namespace ChestQuota
 
         private readonly Dictionary<PurchaseInteraction, ChestUnit> _unitByInteraction =
             new Dictionary<PurchaseInteraction, ChestUnit>();
+
+        // La chiave è la cassa oppure l'intero multishop, non i singoli terminali.
+        private readonly Dictionary<GameObject, ChestUnit> _unitByObject = new Dictionary<GameObject, ChestUnit>();
 
         public List<ChestUnit> Units { get; } = new List<ChestUnit>();
 
@@ -57,6 +61,9 @@ namespace ChestQuota
         public bool TryGetUnit(PurchaseInteraction interaction, out ChestUnit unit) =>
             _unitByInteraction.TryGetValue(interaction, out unit);
 
+        public bool TryGetUnit(GameObject chestOrShop, out ChestUnit unit) =>
+            _unitByObject.TryGetValue(chestOrShop, out unit);
+
         // Il costo in oro esclude capsule lunari, culle del vuoto e casse da oggetti (Rusted Key...).
         // CostType va letto a inizio livello: le casse adattive lo azzerano dopo il pagamento.
         private static bool IsChest(PurchaseInteraction interaction) =>
@@ -64,12 +71,19 @@ namespace ChestQuota
             && interaction.displayNameToken != EquipmentBarrelToken
             && !IsCloaked(interaction)
             && !IsCurse(interaction)
+            && !IsMimic(interaction)
             && (interaction.GetComponent<ChestBehavior>() || interaction.GetComponent<RouletteChestController>());
 
+        // Un Mimic ha nome, costo e componenti di una cassa piccola, ma è un mostro: ha un CharacterBody.
+        // Quelli iniziali nascono prima della scansione, quindi vanno esclusi qui.
+        private static bool IsMimic(PurchaseInteraction interaction) => interaction.GetComponent<CharacterBody>();
+
         // Oggetti Maleficio e sacrari delle maledizioni: sempre liberi.
+        // Il nome può mancare negli oggetti aggiunti da altre mod.
         private static bool IsCurse(PurchaseInteraction interaction) =>
-            interaction.displayNameToken.StartsWith("HOLLOW", StringComparison.Ordinal)
-            || interaction.displayNameToken.StartsWith("SHRINE_CURSE", StringComparison.Ordinal);
+            interaction.displayNameToken != null
+            && (interaction.displayNameToken.StartsWith("HOLLOW", StringComparison.Ordinal)
+                || interaction.displayNameToken.StartsWith("SHRINE_CURSE", StringComparison.Ordinal));
 
         // La cassa occultata è libera e non compare nei conti, per non rivelarne la presenza.
         // Il nome dell'oggetto è lo stesso criterio usato dal gioco (CompulsionQuestCloakedChest).
@@ -95,6 +109,7 @@ namespace ChestQuota
         {
             var unit = new ChestUnit(source.name);
             Units.Add(unit);
+            _unitByObject[source] = unit;
             return unit;
         }
     }

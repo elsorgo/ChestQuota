@@ -143,6 +143,66 @@ public class QuotaLedgerTests
     }
 
     [Fact]
+    public void LostChest_LeavesTheTotals_AndSharesAreRecomputed()
+    {
+        var ledger = new QuotaLedger<string>(10, ["a", "b", "c"], []);
+        ledger.RecordLoss();
+        ledger.RecordLoss();
+        Assert.Equal(8, ledger.ChestCount);
+        Assert.Equal(8, ledger.ChestsLeft);
+        Assert.Equal(3, Open(ledger, "a", 99)); // 2 + un extra
+        Assert.Equal(3, Open(ledger, "b", 99));
+        Assert.Equal(2, Open(ledger, "c", 99));
+        Assert.Equal(["c"], ledger.GetNextCredit());
+    }
+
+    [Fact]
+    public void LostChest_AfterSomeoneTookAnExtra_StillGivesCreditToTheOthers()
+    {
+        var ledger = new QuotaLedger<string>(10, ["a", "b", "c"], []);
+        Assert.Equal(4, Open(ledger, "a", 99));
+        ledger.RecordLoss(); // 9 per 3: divisione esatta, ma a ne ha già 4
+        Assert.False(ledger.CanOpen("a", NobodyAbsent));
+        Assert.Equal(3, Open(ledger, "b", 99));
+        Assert.Equal(2, Open(ledger, "c", 99));
+        Assert.Equal(["b", "c"], ledger.GetNextCredit().Order());
+    }
+
+    [Fact]
+    public void AllChestsLost_IsInactive()
+    {
+        var ledger = new QuotaLedger<string>(1, ["a", "b"], ["b"]);
+        ledger.RecordLoss();
+        Assert.False(ledger.IsActive);
+        Assert.Equal(0, ledger.ChestsLeft);
+    }
+
+    // Comunque si alternino aperture e perdite, nessuna cassa resta bloccata per tutti.
+    [Fact]
+    public void RandomLosses_NeverBlockEveryone()
+    {
+        var random = new Random(12345);
+        string[] roster = ["a", "b", "c"];
+        for (int run = 0; run < 2000; run++)
+        {
+            var ledger = new QuotaLedger<string>(random.Next(1, 25), roster, roster.Take(random.Next(0, 3)));
+            while (ledger.ChestsLeft > 0)
+            {
+                string[] able = roster.Where(player => ledger.CanOpen(player, NobodyAbsent)).ToArray();
+                Assert.NotEmpty(able);
+                if (random.Next(4) == 0)
+                {
+                    ledger.RecordLoss();
+                }
+                else
+                {
+                    ledger.RecordOpen(able[random.Next(able.Length)]);
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void LateJoiner_CanOnlyTakeExtras()
     {
         Assert.Equal(0, Open(new QuotaLedger<string>(4, ["a", "b"], []), "late", 99));

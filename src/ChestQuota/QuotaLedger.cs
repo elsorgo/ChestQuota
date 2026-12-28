@@ -14,7 +14,8 @@ namespace ChestQuota
         private readonly HashSet<TPlayer> _roster;
         private readonly HashSet<TPlayer> _credit;
         private readonly Dictionary<TPlayer, int> _opened = new Dictionary<TPlayer, int>();
-        private readonly int _baseShare;
+        private int _baseShare;
+        private bool _lossLeftSomeoneAhead;
 
         /// <param name="chestCount">Casse contate nel livello.</param>
         /// <param name="roster">Giocatori presenti a inizio livello.</param>
@@ -26,12 +27,11 @@ namespace ChestQuota
             _credit.IntersectWith(_roster);
             ChestCount = chestCount;
             ChestsLeft = chestCount;
-
-            // Prima si mettono da parte le casse dovute a chi è in credito, poi si divide il resto.
-            _baseShare = _roster.Count == 0 ? 0 : Math.Max(0, chestCount - _credit.Count) / _roster.Count;
+            _baseShare = ComputeBaseShare();
         }
 
-        public int ChestCount { get; }
+        /// <summary>Casse del livello, comprese quelle aperte ma non quelle distrutte.</summary>
+        public int ChestCount { get; private set; }
 
         public int ChestsLeft { get; private set; }
 
@@ -90,6 +90,18 @@ namespace ChestQuota
             }
         }
 
+        /// <summary>
+        /// Una cassa è andata distrutta senza essere aperta: esce dal totale e la divisione si rifà su quelle rimaste.
+        /// Non si addebita a nessuno.
+        /// </summary>
+        public void RecordLoss()
+        {
+            ChestCount--;
+            ChestsLeft--;
+            _baseShare = ComputeBaseShare();
+            _lossLeftSomeoneAhead |= _roster.Any(HasExtra);
+        }
+
         /// <summary>Chi sarà in credito di una cassa nel prossimo livello.</summary>
         public IReadOnlyCollection<TPlayer> GetNextCredit()
         {
@@ -104,12 +116,17 @@ namespace ChestQuota
                 return _credit.Where(player => GetOpened(player) == 0).ToList();
             }
 
-            bool hadExtras = (ChestCount - _credit.Count) % PlayerCount != 0;
+            // Se una perdita ha reso esatta la divisione quando qualcuno aveva già un extra, agli altri ne manca una.
+            bool hadExtras = _lossLeftSomeoneAhead || (ChestCount - _credit.Count) % PlayerCount != 0;
             bool someoneTookOne = _roster.Any(HasExtra);
             return hadExtras && someoneTookOne
                 ? _roster.Where(player => !HasExtra(player)).ToList()
                 : new List<TPlayer>();
         }
+
+        // Prima si mettono da parte le casse dovute a chi è in credito, poi si divide il resto.
+        private int ComputeBaseShare() =>
+            _roster.Count == 0 ? 0 : Math.Max(0, ChestCount - _credit.Count) / _roster.Count;
 
         private bool HasExtra(TPlayer player) => GetOpened(player) > GetShare(player);
     }

@@ -14,9 +14,6 @@ namespace ChestQuota
     {
         private const float BlockMessageCooldownSeconds = 4f;
 
-        // Numero fisso usato da Chat.SendBroadcastChat: da ricontrollare dopo gli aggiornamenti del gioco.
-        private const short ChatMessageType = 59;
-
         private readonly PluginConfig _config;
         private readonly ManualLogSource _log;
         private readonly Dictionary<PlayerCharacterMasterController, float> _lastBlockMessage =
@@ -49,6 +46,12 @@ namespace ChestQuota
                     : new List<PlayerCharacterMasterController>();
             }
 
+            Deactivate();
+        }
+
+        /// <summary>Nessun limite fino al prossimo livello. I crediti restano.</summary>
+        public void Deactivate()
+        {
             _chests = null;
             _cradles = null;
             _ledger = null;
@@ -118,7 +121,7 @@ namespace ChestQuota
 
             bool isCradle = VoidCradles.IsCradle(interaction);
             if (!isCradle && (!_chests.TryGetUnit(interaction, out ChestUnit unit)
-                              || unit.Opened)) // es. seconda pressione su una cassa adattiva, già pagata
+                              || unit.Consumed)) // es. seconda pressione su una cassa adattiva, già pagata
             {
                 return false;
             }
@@ -152,12 +155,12 @@ namespace ChestQuota
             }
 
             if (_ledger == null || _chests == null
-                || !_chests.TryGetUnit(interaction, out ChestUnit unit) || unit.Opened)
+                || !_chests.TryGetUnit(interaction, out ChestUnit unit) || unit.Consumed)
             {
                 return;
             }
 
-            unit.Opened = true;
+            unit.Consumed = true;
             PlayerCharacterMasterController? player = FindPlayer(buyer);
             _ledger.RecordOpen(player);
             if (player != null)
@@ -169,6 +172,21 @@ namespace ChestQuota
                     TellRemaining(player);
                 }
             }
+        }
+
+        /// <summary>Da chiamare quando il gioco distrugge un oggetto, es. una cassa rotta nella borsa di Drifter.</summary>
+        public void RecordDestroyed(GameObject chestOrShop)
+        {
+            if (_ledger == null || _chests == null
+                || !_chests.TryGetUnit(chestOrShop, out ChestUnit unit) || unit.Consumed)
+            {
+                return;
+            }
+
+            unit.Consumed = true;
+            _ledger.RecordLoss();
+            _log.LogInfo($"{unit.Name} distrutta senza essere aperta: casse nel livello {_ledger.ChestCount}, " +
+                         $"rimaste {_ledger.ChestsLeft}");
         }
 
         // Nel log vanno chi apre e chi è assente, che bastano a capire una decisione, ma mai quante culle ci sono.
@@ -255,7 +273,7 @@ namespace ChestQuota
 
             var message = new Chat.SimpleChatMessage { baseToken = $"<color=#e5c962>{text}</color>" };
             var writer = new NetworkWriter();
-            writer.StartMessage(ChatMessageType);
+            writer.StartMessage(UmsgType.BroadcastChat);
             writer.Write(message.GetTypeIndex());
             writer.Write(message);
             writer.FinishMessage();

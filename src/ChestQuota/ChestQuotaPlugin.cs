@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using BepInEx;
 using RoR2;
@@ -31,6 +32,7 @@ namespace ChestQuota
 
             On.RoR2.Interactor.PerformInteraction += OnPerformInteraction;
             On.RoR2.PurchaseInteraction.OnInteractionBegin += OnInteractionBegin;
+            On.RoR2.SpecialObjectAttributes.DestroyInteractable += OnDestroyInteractable;
         }
 
         private void BeginStage()
@@ -40,7 +42,18 @@ namespace ChestQuota
                 return;
             }
 
-            _quota.BeginStage();
+            // Un errore qui interromperebbe la preparazione del livello e le altre mod sullo stesso evento.
+            try
+            {
+                _quota.BeginStage();
+            }
+            catch (Exception exception)
+            {
+                _quota.Deactivate();
+                Logger.LogError($"Conteggio delle casse fallito, nessun limite in questo livello: {exception}");
+                return;
+            }
+
             _announcement = StartCoroutine(AnnounceLater());
         }
 
@@ -83,6 +96,17 @@ namespace ChestQuota
             }
 
             orig(self, interactableObject);
+        }
+
+        private void OnDestroyInteractable(On.RoR2.SpecialObjectAttributes.orig_DestroyInteractable orig,
+            SpecialObjectAttributes self)
+        {
+            if (NetworkServer.active)
+            {
+                _quota.RecordDestroyed(self.gameObject);
+            }
+
+            orig(self);
         }
 
         // Rete di sicurezza per chi chiama direttamente OnInteractionBegin (es. altre mod).

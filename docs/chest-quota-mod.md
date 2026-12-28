@@ -31,7 +31,8 @@ Da verificare in particolare:
    - Contano: casse piccole, grandi, leggendarie, di categoria, adattive.
    - Ogni gruppo multishop conta 1.
    - Non contano: stampanti, scrapper, santuari e maledizioni, droni, capsule lunari,
-     barili e multishop di equipaggiamento, cassa occultata (libera e assente dal totale), casse create da oggetti (es. Rusted Key).
+     barili e multishop di equipaggiamento, cassa occultata (libera e assente dal totale), casse create da oggetti (es. Rusted Key),
+     Mimic (per il gioco sono casse piccole, ma hanno un `CharacterBody`).
    - Culle del vuoto: regola a parte, una a testa. Se sono meno dei giocatori sono libere. Se avanzano, nessuno
      ne apre un'altra finché tutti i presenti non hanno avuto la loro.
      Il loro numero non va mai mostrato.
@@ -40,6 +41,10 @@ Da verificare in particolare:
      e manda un messaggio in chat (al massimo uno ogni pochi secondi);
    - altrimenti chiama `orig` e aumenta il contatore solo se l'apertura è riuscita.
 4. Gli oggetti non contati funzionano normalmente.
+5. Una cassa distrutta senza essere aperta (es. nella borsa di Drifter) esce dal totale e le parti si ricalcolano.
+   Non si addebita a nessuno.
+6. Hacking del Capitano: la cassa vale per la sua quota. Se l'ha finita, la cassa resta chiusa ma a costo zero,
+   quindi gratis per chi ha ancora casse da aprire.
 
 ## Scelte iniziali (modificabili)
 - Quota non usata: non passa al livello successivo, tranne il bilanciamento qui sotto.
@@ -78,4 +83,7 @@ di occultamento. Se copi del codice, includi il copyright e il testo della licen
 - [ ] La cassa occultata si apre a quota finita e non compare nel totale.
 - [ ] Culle del vuoto, anche nei semi del vuoto: una a testa in due; libere se sono meno dei giocatori.
 - [ ] Casse dispari: chi resta senza l'extra ne ha una in più nel livello dopo.
+- [ ] Mimic presente a inizio livello: non è nel totale e aprirlo non consuma quota.
+- [ ] Drifter rompe una cassa o un multishop nella borsa: il totale cala di 1.
+- [ ] Capitano a quota finita: la cassa hackerata resta chiusa e gratis per gli altri.
 - [ ] Morte, disconnessione e rientro.

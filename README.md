@@ -29,6 +29,7 @@ Other players get a private chat message at the start of the stage and each time
 | Cloaked chests | Free, and not included in the total |
 | Shrines, printers, drones, lunar pods | Free |
 | Chests created by items (e.g. Rusted Key) | Free |
+| Mimics | Free, and not included in the total |
 
 <details>
 <summary>Special cases</summary>
@@ -37,6 +38,10 @@ Other players get a private chat message at the start of the stage and each time
   open a second one until everyone present has had theirs. The number of cradles is never shown.
 - **Multishops that stay open** (Executive Card): further purchases are free.
 - **Drones:** a chest opened by a drone counts towards its owner's quota.
+- **Captain's hacking beacon:** a hacked chest counts towards the Captain's quota. If the Captain has none left, the
+  chest stays closed but its price stays at zero, so anyone who still has chests to open can take it for free.
+- **Chests destroyed without being opened** (e.g. broken in Drifter's bag): they are removed from the total, the shares
+  are recalculated, and nobody is charged for them.
 - **Death or disconnection:** that player's unused chests become available to everyone. If they come back, the limit
   applies again. Anyone disconnected at the end of a stage loses the extra chest they were owed on the next one.
 - **Joining for the first time mid-stage:** you can only take extras until the next stage.
