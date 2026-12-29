@@ -32,7 +32,7 @@ Da verificare in particolare:
    - Ogni gruppo multishop conta 1.
    - Non contano: stampanti, scrapper, santuari e maledizioni, droni, capsule lunari,
      barili e multishop di equipaggiamento, cassa occultata (libera e assente dal totale), casse create da oggetti (es. Rusted Key),
-     Mimic (per il gioco sono casse piccole, ma hanno un `CharacterBody`).
+     Mimic (per il gioco sono casse piccole, ma hanno un `CharacterBody`), ventilatori a pagamento di Rallypoint Delta.
    - Culle del vuoto: regola a parte, una a testa. Se sono meno dei giocatori sono libere. Se avanzano, nessuno
      ne apre un'altra finché tutti i presenti non hanno avuto la loro.
      Il loro numero non va mai mostrato.
@@ -84,6 +84,7 @@ di occultamento. Se copi del codice, includi il copyright e il testo della licen
 - [ ] Culle del vuoto, anche nei semi del vuoto: una a testa in due; libere se sono meno dei giocatori.
 - [ ] Casse dispari: chi resta senza l'extra ne ha una in più nel livello dopo.
 - [ ] Mimic presente a inizio livello: non è nel totale e aprirlo non consuma quota.
+- [ ] Rallypoint Delta: i ventilatori non sono nel totale, non consumano quota e si attivano a quota finita.
 - [ ] Drifter rompe una cassa o un multishop nella borsa: il totale cala di 1.
 - [ ] Capitano a quota finita: la cassa hackerata resta chiusa e gratis per gli altri.
 - [ ] Morte, disconnessione e rientro.
