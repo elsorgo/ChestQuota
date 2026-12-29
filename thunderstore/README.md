@@ -26,7 +26,7 @@ Other players get a private chat message at the start of the stage and each time
 | Item multishops | Each group counts as one chest |
 | Void Cradles | One per player, counted separately |
 | Equipment barrels and equipment multishops | Free |
-| Cloaked chests and Mimics | Free, and not included in the total |
+| Cloaked chests, Mimics and paid fans (Rallypoint Delta) | Free, and not included in the total |
 | Shrines, printers, drones, lunar pods | Free |
 | Chests created by items (e.g. Rusted Key) | Free |
 
