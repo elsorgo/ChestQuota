@@ -23,6 +23,7 @@ namespace ChestQuota
     {
         private const string EquipmentBarrelToken = "EQUIPMENTBARREL_NAME";
         private const string CloakedChestToken = "CHEST1_STEALTHED_NAME";
+        private const string FanToken = "FAN_NAME";
 
         private readonly Dictionary<PurchaseInteraction, ChestUnit> _unitByInteraction =
             new Dictionary<PurchaseInteraction, ChestUnit>();
@@ -69,6 +70,7 @@ namespace ChestQuota
         private static bool IsChest(PurchaseInteraction interaction) =>
             interaction.costType == CostTypeIndex.Money
             && interaction.displayNameToken != EquipmentBarrelToken
+            && interaction.displayNameToken != FanToken // ventilatori a pagamento: hanno ChestBehavior ma nessun bottino
             && !IsCloaked(interaction)
             && !IsCurse(interaction)
             && !IsMimic(interaction)

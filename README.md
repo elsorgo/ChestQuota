@@ -30,6 +30,7 @@ Other players get a private chat message at the start of the stage and each time
 | Shrines, printers, drones, lunar pods | Free |
 | Chests created by items (e.g. Rusted Key) | Free |
 | Mimics | Free, and not included in the total |
+| Paid fans (Rallypoint Delta) | Free, and not included in the total |
 
 <details>
 <summary>Special cases</summary>
